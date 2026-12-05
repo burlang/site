@@ -10,8 +10,15 @@ use yii\rbac\PhpManager;
 
 class AuthManager extends PhpManager
 {
+    /**
+     * @param int|string|null $userId null for guests (yii\web\User::can() passes getId())
+     */
     public function getAssignments($userId): array
     {
+        if ($userId === null || $userId === '') {
+            return [];
+        }
+
         if (\array_key_exists($userId, $this->assignments)) {
             /** @var Assignment[] */
             return $this->assignments[$userId];
