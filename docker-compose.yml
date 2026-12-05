@@ -21,6 +21,8 @@ services:
         build:
             context: .
             dockerfile: ./docker/nginx/Dockerfile
+        depends_on:
+            - site-php-fpm
         networks:
             - traefik-public
             - default
