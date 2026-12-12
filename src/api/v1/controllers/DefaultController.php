@@ -26,7 +26,7 @@ class DefaultController extends Controller
 
     public function actionSpec(): Response
     {
-        $openapi = (new Generator())->generate([Yii::getAlias('@app/api/v1')]);
+        $openapi = new Generator()->generate([Yii::getAlias('@app/api/v1')]);
         if ($openapi === null) {
             throw new ServerErrorHttpException('Failed to generate OpenAPI spec');
         }

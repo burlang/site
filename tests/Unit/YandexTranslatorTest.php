@@ -14,7 +14,7 @@ it('translates to buryat on success', function (): void {
         ])),
     ]);
 
-    $result = (new YandexTranslator($mock, 'test-key'))->translateToBuryat('Привет');
+    $result = new YandexTranslator($mock, 'test-key')->translateToBuryat('Привет');
 
     expect($result->text)->toBe('Сайн байна');
     expect($result->error)->toBeNull();
@@ -27,14 +27,14 @@ it('translates to russian on success', function (): void {
         ])),
     ]);
 
-    $result = (new YandexTranslator($mock, 'test-key'))->translateToRussian('Сайн байна');
+    $result = new YandexTranslator($mock, 'test-key')->translateToRussian('Сайн байна');
 
     expect($result->text)->toBe('Привет');
     expect($result->error)->toBeNull();
 });
 
 it('returns error when api key is empty', function (): void {
-    $result = (new YandexTranslator(new MockHttpClient(), ''))->translateToBuryat('Привет');
+    $result = new YandexTranslator(new MockHttpClient(), '')->translateToBuryat('Привет');
 
     expect($result->text)->toBeNull();
     expect($result->error)->toBe('API ключ не настроен');
@@ -47,7 +47,7 @@ it('returns api error message on failed response', function (): void {
         ])),
     ]);
 
-    $result = (new YandexTranslator($mock, 'bad-key'))->translateToBuryat('Привет');
+    $result = new YandexTranslator($mock, 'bad-key')->translateToBuryat('Привет');
 
     expect($result->text)->toBeNull();
     expect($result->error)->toBe('API key is invalid');
@@ -58,7 +58,7 @@ it('returns network error on transport exception', function (): void {
         throw new TransportException('Connection refused');
     });
 
-    $result = (new YandexTranslator($mock, 'test-key'))->translateToBuryat('Привет');
+    $result = new YandexTranslator($mock, 'test-key')->translateToBuryat('Привет');
 
     expect($result->text)->toBeNull();
     expect($result->error)->toBe('Ошибка сети');

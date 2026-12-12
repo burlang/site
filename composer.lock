@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3f669a11cb0e805387bc417460401c22",
+    "content-hash": "476b667c8ff512d0f5ba68cb65e52262",
     "packages": [
         {
             "name": "bower-asset/bootstrap",
@@ -9190,7 +9190,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.4.1",
+        "php": "^8.5",
         "ext-intl": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",

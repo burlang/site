@@ -7,7 +7,7 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
 return
-    (new Config())
+    new Config()
         ->setParallelConfig(ParallelConfigFactory::detect())
         ->setCacheFile(__DIR__ . '/var/.php_cs')
         ->setFinder(
@@ -29,7 +29,8 @@ return
         ->setRules([
             '@PSR12' => true,
             '@PSR12:risky' => true,
-            '@PHP81Migration' => true,
+            '@PHP8x5Migration' => true,
+            '@PHP8x5Migration:risky' => true,
             '@PhpCsFixer' => true,
             '@PhpCsFixer:risky' => true,
 

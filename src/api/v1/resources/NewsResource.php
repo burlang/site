@@ -31,7 +31,7 @@ class NewsResource implements ResourceInterface
         return [
             'name' => $this->news->title,
             'content' => $this->news->content,
-            'created_date' => (new DateTimeImmutable())
+            'created_date' => new DateTimeImmutable()
                 ->setTimestamp($this->news->created_at)
                 ->format('Y-m-d'),
         ];

@@ -36,16 +36,14 @@ class NewsListResource implements ResourceInterface
     public function toArray(): array
     {
         return array_map(
-            static function (News $news): array {
-                return [
-                    'title' => $news->title,
-                    'slug' => $news->slug,
-                    'description' => $news->description,
-                    'created_date' => (new DateTimeImmutable())
-                        ->setTimestamp($news->created_at)
-                        ->format('Y-m-d'),
-                ];
-            },
+            static fn (News $news): array => [
+                'title' => $news->title,
+                'slug' => $news->slug,
+                'description' => $news->description,
+                'created_date' => new DateTimeImmutable()
+                    ->setTimestamp($news->created_at)
+                    ->format('Y-m-d'),
+            ],
             $this->news
         );
     }

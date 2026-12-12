@@ -34,20 +34,18 @@ use yii\widgets\ActiveForm;
                 'class' => 'yii\grid\ActionColumn',
                 'template' => '{delete}',
                 'buttons' => [
-                    'delete' => static function ($url, $model) {
-                        return Html::a(
-                            Html::icon('trash'),
-                            ['delete-translation', 'id' => $model->id],
-                            [
-                                'title' => 'Удалить перевод',
-                                'class' => 'btn btn-sm btn-danger',
-                                'data' => [
-                                    'confirm' => 'Вы уверены, что хотите удалить?',
-                                    'method' => 'post',
-                                ],
-                            ]
-                        );
-                    },
+                    'delete' => static fn ($url, $model) => Html::a(
+                        Html::icon('trash'),
+                        ['delete-translation', 'id' => $model->id],
+                        [
+                            'title' => 'Удалить перевод',
+                            'class' => 'btn btn-sm btn-danger',
+                            'data' => [
+                                'confirm' => 'Вы уверены, что хотите удалить?',
+                                'method' => 'post',
+                            ],
+                        ]
+                    ),
                 ],
                 'contentOptions' => [
                     'class' => 'action-column-1',

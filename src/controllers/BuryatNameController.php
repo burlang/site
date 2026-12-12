@@ -36,18 +36,16 @@ class BuryatNameController extends Controller
 
     public function actionIndex(CacheInterface $cache): string
     {
-        $letters = $cache->getOrSet('first-letters', static function () {
-            return ArrayHelper::map(
-                BuryatName::find()
-                    ->select(['letter' => 'LEFT(name, 1)', 'amount' => 'COUNT(id)'])
-                    ->groupBy('letter')
-                    ->orderBy('letter')
-                    ->asArray()
-                    ->all(),
-                'letter',
-                'amount'
-            );
-        }, 5 * 60);
+        $letters = $cache->getOrSet('first-letters', static fn () => ArrayHelper::map(
+            BuryatName::find()
+                ->select(['letter' => 'LEFT(name, 1)', 'amount' => 'COUNT(id)'])
+                ->groupBy('letter')
+                ->orderBy('letter')
+                ->asArray()
+                ->all(),
+            'letter',
+            'amount'
+        ), 5 * 60);
 
         return $this->render('index', [
             'letters' => $letters,
