@@ -95,3 +95,8 @@
   color: #fff;
   background-color: #22769a;
 }
+
+.navbar a:focus-visible {
+  outline: 2px solid var(--navbar-text);
+  outline-offset: -2px;
+}

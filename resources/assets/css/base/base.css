@@ -15,6 +15,10 @@ a:focus {
   color: var(--link-hover);
 }
 
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
 hr {
   border-color: var(--hr-color);
 }
