@@ -2,72 +2,57 @@
 
 declare(strict_types=1);
 
+use app\components\Translator\TranslationProvider;
 use app\models\BuryatWord;
 use app\models\RussianWord;
 use yii\helpers\Html;
+use yii\helpers\Url;
+use yii\web\View;
 
 /**
+ * @var View $this
  * @var string $q
  * @var BuryatWord[]|RussianWord[] $words
- * @var string $googleTranslateUrl
- * @var string $yandexTranslateUrl
+ * @var string $translateRoute
  */
 ?>
-<?php if ($q): ?>
+<?php if ($q !== ''): ?>
     <div class="search-results">
-
-        <div class="search-block">
-            <?php if ($words): ?>
-                <?php foreach ($words as $word): ?>
-                    <div class="word-card">
-                        <div class="word-card__term"><?= Html::encode($word->name); ?></div>
-                        <div class="word-card__translations">
-                            <?php foreach ($word->translations as $t): ?>
-                                <span class="word-card__translation"><?= Html::encode($t->name); ?></span>
-                            <?php endforeach; ?>
-                        </div>
+        <?php if ($words): ?>
+            <?php foreach ($words as $word): ?>
+                <div class="word-card">
+                    <div class="word-card__term"><?= Html::encode($word->name); ?></div>
+                    <div class="word-card__translations">
+                        <?php foreach ($word->translations as $t): ?>
+                            <span class="word-card__translation"><?= Html::encode($t->name); ?></span>
+                        <?php endforeach; ?>
                     </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <div class="search-empty">
-                    По запросу <strong>«<?= Html::encode($q); ?>»</strong> в словаре ничего не найдено
                 </div>
-            <?php endif; ?>
-        </div>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div class="search-empty">В нашем словаре ничего не найдено</div>
+        <?php endif; ?>
 
         <button type="button" id="translate-trigger" class="btn-translate"
             hx-on:click="this.hidden=true; this.nextElementSibling.hidden=false">
-            Перевести через Yandex и Google
+            Перевести в
+            <?= $this->render('_translation_provider', ['provider' => TranslationProvider::Yandex]); ?>
+            и
+            <?= $this->render('_translation_provider', ['provider' => TranslationProvider::Google]); ?>
         </button>
 
-        <div hidden>
-            <div hx-post="<?= $yandexTranslateUrl; ?>" hx-trigger="click from:#translate-trigger" hx-swap="outerHTML">
-                <div class="search-block search-block__translate">
-                    <div class="translate-card-skeleton">
-                        <span class="translate-card-skeleton__source"></span>
-                        <span class="translate-card-skeleton__arrow"></span>
-                        <span class="translate-card-skeleton__result"></span>
-                        <span class="translate-card__badge">
-                            <span class="translate-card__badge-text"><span style="color:#FC3F1D;font-weight:600">Yandex</span> Translate</span>
-                        </span>
-                    </div>
+        <div class="translations" aria-live="polite" hidden>
+            <?php foreach ([TranslationProvider::Yandex, TranslationProvider::Google] as $provider): ?>
+                <div class="translation is-pending"
+                    hx-post="<?= Html::encode(Url::to([$translateRoute, 'q' => $q, 'provider' => $provider->value])); ?>"
+                    hx-trigger="click from:#translate-trigger"
+                    hx-swap="outerHTML"
+                    hx-sync="drop">
+                    <div class="translation__provider"><?= $this->render('_translation_provider', ['provider' => $provider]); ?></div>
+                    <span class="translation__skeleton"></span>
+                    <span class="translation__error">Не удалось перевести</span>
                 </div>
-            </div>
-
-            <div hx-post="<?= $googleTranslateUrl; ?>" hx-trigger="click from:#translate-trigger" hx-swap="outerHTML">
-                <div class="search-block search-block__translate">
-                    <div class="translate-card-skeleton">
-                        <span class="translate-card-skeleton__source"></span>
-                        <span class="translate-card-skeleton__arrow"></span>
-                        <span class="translate-card-skeleton__result"></span>
-                        <span class="translate-card__badge">
-                            <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span>
-                            <span class="translate-card__badge-text">Translate</span>
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
-
     </div>
 <?php endif; ?>

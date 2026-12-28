@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace app\components\Translator;
 
+use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class GoogleTranslator
+class GoogleTranslator implements TranslatorInterface
 {
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly string $apiKey,
     ) {}
+
+    public function provider(): TranslationProvider
+    {
+        return TranslationProvider::Google;
+    }
 
     public function translateToBuryat(string $text): TranslationResult
     {
@@ -27,7 +33,7 @@ class GoogleTranslator
     private function translate(string $text, string $source, string $target): TranslationResult
     {
         if ($this->apiKey === '') {
-            return TranslationResult::error(TranslationProvider::Google, 'API ключ не настроен');
+            return TranslationResult::error($this->provider(), 'API ключ не настроен');
         }
 
         try {
@@ -39,13 +45,17 @@ class GoogleTranslator
             $data = $response->toArray(false);
             $translated = $data['data']['translations'][0]['translatedText'] ?? null;
 
-            if ($translated === null) {
-                return TranslationResult::error(TranslationProvider::Google, $data['error']['message'] ?? 'Неизвестная ошибка');
+            if (!\is_string($translated)) {
+                $message = $data['error']['message'] ?? null;
+
+                return TranslationResult::error($this->provider(), \is_string($message) ? $message : 'Неизвестная ошибка');
             }
 
-            return TranslationResult::success(TranslationProvider::Google, $translated);
+            return TranslationResult::success($this->provider(), $translated);
         } catch (TransportExceptionInterface $e) {
-            return TranslationResult::error(TranslationProvider::Google, 'Ошибка сети');
+            return TranslationResult::error($this->provider(), 'Ошибка сети');
+        } catch (DecodingExceptionInterface $e) {
+            return TranslationResult::error($this->provider(), 'Некорректный ответ сервиса');
         }
     }
 }

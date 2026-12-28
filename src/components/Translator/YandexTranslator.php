@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace app\components\Translator;
 
+use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class YandexTranslator
+class YandexTranslator implements TranslatorInterface
 {
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly string $apiKey,
     ) {}
+
+    public function provider(): TranslationProvider
+    {
+        return TranslationProvider::Yandex;
+    }
 
     public function translateToBuryat(string $text): TranslationResult
     {
@@ -27,7 +33,7 @@ class YandexTranslator
     private function translate(string $text, string $source, string $target): TranslationResult
     {
         if ($this->apiKey === '') {
-            return TranslationResult::error(TranslationProvider::Yandex, 'API ключ не настроен');
+            return TranslationResult::error($this->provider(), 'API ключ не настроен');
         }
 
         try {
@@ -39,13 +45,17 @@ class YandexTranslator
             $data = $response->toArray(false);
             $translated = $data['translations'][0]['text'] ?? null;
 
-            if ($translated === null) {
-                return TranslationResult::error(TranslationProvider::Yandex, $data['message'] ?? 'Неизвестная ошибка');
+            if (!\is_string($translated)) {
+                $message = $data['message'] ?? null;
+
+                return TranslationResult::error($this->provider(), \is_string($message) ? $message : 'Неизвестная ошибка');
             }
 
-            return TranslationResult::success(TranslationProvider::Yandex, $translated);
+            return TranslationResult::success($this->provider(), $translated);
         } catch (TransportExceptionInterface $e) {
-            return TranslationResult::error(TranslationProvider::Yandex, 'Ошибка сети');
+            return TranslationResult::error($this->provider(), 'Ошибка сети');
+        } catch (DecodingExceptionInterface $e) {
+            return TranslationResult::error($this->provider(), 'Некорректный ответ сервиса');
         }
     }
 }

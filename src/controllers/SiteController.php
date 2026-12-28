@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
-use app\components\Translator\GoogleTranslator;
 use app\components\Translator\TranslationProvider;
-use app\components\Translator\YandexTranslator;
+use app\components\Translator\TranslationResult;
+use app\components\Translator\Translators;
 use app\models\BuryatWord;
 use app\models\RussianWord;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\ErrorAction;
 
 class SiteController extends Controller
 {
+    public const int TEXT_MAX_LENGTH = 500;
     private const int SEARCH_LIMIT = 5;
 
     public function actions(): array
@@ -59,12 +60,18 @@ class SiteController extends Controller
 
     public function actionBuryatWordsForm(string $q = ''): string
     {
-        return $this->renderPartial('partials/buryat_words_form', ['q' => $q]);
+        return $this->renderPartial('partials/buryat_words_form', [
+            'q' => $q,
+            'results' => trim($q) !== '' ? $this->actionFindBuryatWords($q) : '',
+        ]);
     }
 
     public function actionRussianWordsForm(string $q = ''): string
     {
-        return $this->renderPartial('partials/russian_words_form', ['q' => $q]);
+        return $this->renderPartial('partials/russian_words_form', [
+            'q' => $q,
+            'results' => trim($q) !== '' ? $this->actionFindRussianWords($q) : '',
+        ]);
     }
 
     public function actionFindRussianWords(string $q): string
@@ -72,7 +79,7 @@ class SiteController extends Controller
         $q = trim($q);
         $words = RussianWord::find()
             ->with('translations')
-            ->filterWhere(['like', 'name', "{$q}%", false])
+            ->filterWhere(['like', 'name', addcslashes($q, '%_\\') . '%', false])
             ->orderBy('name')
             ->limit(self::SEARCH_LIMIT)
             ->all();
@@ -80,8 +87,7 @@ class SiteController extends Controller
         return $this->renderPartial('partials/words', [
             'q' => $q,
             'words' => $words,
-            'googleTranslateUrl' => Url::to(['/site/translate-russian', 'q' => $q, 'provider' => TranslationProvider::Google->value]),
-            'yandexTranslateUrl' => Url::to(['/site/translate-russian', 'q' => $q, 'provider' => TranslationProvider::Yandex->value]),
+            'translateRoute' => '/site/translate-russian',
         ]);
     }
 
@@ -90,7 +96,7 @@ class SiteController extends Controller
         $q = trim($q);
         $words = BuryatWord::find()
             ->with('translations')
-            ->filterWhere(['like', 'name', "{$q}%", false])
+            ->filterWhere(['like', 'name', addcslashes($q, '%_\\') . '%', false])
             ->orderBy('name')
             ->limit(self::SEARCH_LIMIT)
             ->all();
@@ -98,42 +104,48 @@ class SiteController extends Controller
         return $this->renderPartial('partials/words', [
             'q' => $q,
             'words' => $words,
-            'googleTranslateUrl' => Url::to(['/site/translate-buryat', 'q' => $q, 'provider' => TranslationProvider::Google->value]),
-            'yandexTranslateUrl' => Url::to(['/site/translate-buryat', 'q' => $q, 'provider' => TranslationProvider::Yandex->value]),
+            'translateRoute' => '/site/translate-buryat',
         ]);
     }
 
-    public function actionTranslateRussian(string $q, string $provider, GoogleTranslator $googleTranslator, YandexTranslator $yandexTranslator): string
+    public function actionTranslateRussian(string $q, string $provider, Translators $translators): string
     {
-        $q = trim($q);
-        $translationProvider = TranslationProvider::tryFrom($provider)
-            ?? throw new BadRequestHttpException("Unsupported provider: {$provider}");
+        $translator = $translators->get($this->parseProvider($provider));
 
-        $translation = match ($translationProvider) {
-            TranslationProvider::Yandex => $q !== '' ? $yandexTranslator->translateToBuryat($q) : null,
-            TranslationProvider::Google => $q !== '' ? $googleTranslator->translateToBuryat($q) : null,
-        };
-
-        return $this->renderPartial('partials/translation_card', [
-            'q' => $q,
-            'translation' => $translation,
-        ]);
+        return $this->renderTranslation($q, $translator->translateToBuryat(...));
     }
 
-    public function actionTranslateBuryat(string $q, string $provider, GoogleTranslator $googleTranslator, YandexTranslator $yandexTranslator): string
+    public function actionTranslateBuryat(string $q, string $provider, Translators $translators): string
+    {
+        $translator = $translators->get($this->parseProvider($provider));
+
+        return $this->renderTranslation($q, $translator->translateToRussian(...));
+    }
+
+    private function parseProvider(string $provider): TranslationProvider
+    {
+        return TranslationProvider::tryFrom($provider)
+            ?? throw new BadRequestHttpException("Unsupported provider: {$provider}");
+    }
+
+    /**
+     * @param callable(string): TranslationResult $translate
+     */
+    private function renderTranslation(string $q, callable $translate): string
     {
         $q = trim($q);
-        $translationProvider = TranslationProvider::tryFrom($provider)
-            ?? throw new BadRequestHttpException("Unsupported provider: {$provider}");
+        if (mb_strlen($q) > self::TEXT_MAX_LENGTH) {
+            throw new BadRequestHttpException('Text is too long');
+        }
 
-        $translation = match ($translationProvider) {
-            TranslationProvider::Yandex => $q !== '' ? $yandexTranslator->translateToRussian($q) : null,
-            TranslationProvider::Google => $q !== '' ? $googleTranslator->translateToRussian($q) : null,
-        };
+        $translation = $q !== '' ? $translate($q) : null;
+        if ($translation?->error !== null) {
+            Yii::warning("Translation failed, {$translation->provider->value}: {$translation->error}", __METHOD__);
+            $this->response->statusCode = 502;
 
-        return $this->renderPartial('partials/translation_card', [
-            'q' => $q,
-            'translation' => $translation,
-        ]);
+            return '';
+        }
+
+        return $this->renderPartial('partials/translation_card', ['translation' => $translation]);
     }
 }

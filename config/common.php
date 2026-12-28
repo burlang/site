@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use app\api\Module;
 use app\components\AuthManager;
+use app\components\Translator\CachedTranslator;
 use app\components\Translator\GoogleTranslator;
+use app\components\Translator\Translators;
 use app\components\Translator\YandexTranslator;
 use Symfony\Component\HttpClient\HttpClient;
 use yii\caching\CacheInterface;
@@ -95,6 +97,8 @@ return [
                             '_SERVER.MYSQL_USER',
                             '_SERVER.MYSQL_PASSWORD',
                             '_SERVER.MYSQL_ROOT_PASSWORD',
+                            '_SERVER.GOOGLE_TRANSLATE_API_KEY',
+                            '_SERVER.YANDEX_TRANSLATE_API_KEY',
                         ],
                     ],
                 ],
@@ -105,20 +109,16 @@ return [
             CacheInterface::class => [
                 'class' => FileCache::class,
             ],
-            GoogleTranslator::class => [
-                'class' => GoogleTranslator::class,
-                '__construct()' => [
-                    HttpClient::create(['timeout' => 10]),
-                    env('GOOGLE_TRANSLATE_API_KEY', ''),
-                ],
-            ],
-            YandexTranslator::class => [
-                'class' => YandexTranslator::class,
-                '__construct()' => [
-                    HttpClient::create(['timeout' => 10]),
-                    env('YANDEX_TRANSLATE_API_KEY', ''),
-                ],
-            ],
+            Translators::class => static function (): Translators {
+                $client = HttpClient::create(['timeout' => 10]);
+                // Not an application component, so cache/flush-all keeps the paid translations
+                $cache = new FileCache(['cachePath' => '@runtime/translations', 'gcProbability' => 10_000]);
+
+                return new Translators(
+                    google: new CachedTranslator(new GoogleTranslator($client, env('GOOGLE_TRANSLATE_API_KEY', '')), $cache),
+                    yandex: new CachedTranslator(new YandexTranslator($client, env('YANDEX_TRANSLATE_API_KEY', '')), $cache),
+                );
+            },
         ],
         'definitions' => [
             ActionColumn::class => app\components\Grid\ActionColumn::class,

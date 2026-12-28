@@ -63,3 +63,24 @@ it('returns network error on transport exception', function (): void {
     expect($result->text)->toBeNull();
     expect($result->error)->toBe('Ошибка сети');
 });
+
+it('returns error on invalid response body', function (): void {
+    $mock = new MockHttpClient([new MockResponse('', ['http_code' => 502])]);
+
+    $result = new GoogleTranslator($mock, 'test-key')->translateToBuryat('Привет');
+
+    expect($result->text)->toBeNull();
+    expect($result->error)->toBe('Некорректный ответ сервиса');
+});
+
+it('returns error when response fields are not strings', function (array $body): void {
+    $mock = new MockHttpClient([new MockResponse((string)json_encode($body))]);
+
+    $result = new GoogleTranslator($mock, 'test-key')->translateToBuryat('Привет');
+
+    expect($result->text)->toBeNull();
+    expect($result->error)->toBe('Неизвестная ошибка');
+})->with([
+    'text' => [['data' => ['translations' => [['translatedText' => 1]]]]],
+    'error message' => [['error' => ['message' => ['details']]]],
+]);
