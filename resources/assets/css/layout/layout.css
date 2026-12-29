@@ -7,6 +7,7 @@
   height: auto;
   margin: 0 auto -60px;
   padding: 0 0 60px;
+  background-color: var(--bg-color);
 }
 
 .wrap > .container {
@@ -18,4 +19,13 @@
   background-color: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
   padding-top: 20px;
+}
+
+.footer__info {
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: right;
+  color: var(--text-color);
+  opacity: .7;
 }

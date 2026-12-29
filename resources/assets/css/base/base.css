@@ -2,7 +2,7 @@ html,
 body {
   height: 100%;
   font-family: Arial, Tahoma, sans-serif;
-  background-color: var(--bg-color);
+  background-color: var(--bg-secondary);
   color: var(--text-color);
 }
 

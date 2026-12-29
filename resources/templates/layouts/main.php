@@ -147,7 +147,7 @@ AppAsset::register($this);
     <footer class="footer">
         <div class="container">
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-xs-5">
                     <?= Menu::widget([
                         'items' => [
                             [
@@ -164,10 +164,8 @@ AppAsset::register($this);
                         ],
                     ]); ?>
                 </div>
-                <div class="col-sm-4 text-center">
-                    <span class="label label-default">
-                        &copy; <?= webApp()->name; ?> 2013 - <?= date('Y'); ?>
-                    </span>
+                <div class="col-xs-7 footer__info">
+                    <strong><?= webApp()->name; ?></strong> 2013–<?= date('Y'); ?>
                 </div>
             </div>
         </div>
