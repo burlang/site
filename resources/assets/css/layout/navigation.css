@@ -10,6 +10,13 @@
   font-size: 21px;
 }
 
+.navbar-brand > .navbar-brand__logo {
+  display: inline-block;
+  height: 32px;
+  margin: -6px 10px -6px 0;
+  vertical-align: middle;
+}
+
 .navbar-inverse .navbar-toggle {
   border-color: var(--navbar-border);
 }

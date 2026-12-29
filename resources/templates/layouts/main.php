@@ -26,8 +26,9 @@ AppAsset::register($this);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
 
-    <link rel="shortcut icon" href="<?= alias('@web/favicon.ico'); ?>">
-    <link rel="icon" type="image/png" sizes="32x32" href="<?= alias('@web/favicon.png'); ?>">
+    <link rel="icon" sizes="16x16 32x32 48x48" href="<?= alias('@web/favicon.ico'); ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= alias('@web/favicon.svg'); ?>">
+    <link rel="apple-touch-icon" href="<?= alias('@web/apple-touch-icon.png'); ?>">
 
     <?= Html::csrfMetaTags(); ?>
     <title><?= Html::encode($this->title); ?></title>
@@ -55,7 +56,12 @@ AppAsset::register($this);
     <?php $this->beginBody(); ?>
     <div class="wrap">
         <?php NavBar::begin([
-            'brandLabel' => webApp()->name,
+            'brandLabel' => Html::img('@web/img/logo-white.svg', [
+                'class' => 'navbar-brand__logo',
+                'alt' => '',
+                'width' => 24,
+                'height' => 32,
+            ]) . webApp()->name,
             'brandUrl' => webApp()->homeUrl,
             'options' => ['class' => 'navbar-inverse navbar-fixed-top'],
         ]); ?>
