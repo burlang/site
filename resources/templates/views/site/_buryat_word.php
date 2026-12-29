@@ -2,7 +2,8 @@
     <img src="<?= alias('@web/img/buryat-word-bot-logo.jpg'); ?>" class="buryat-word-promo__logo" alt="" width="56" height="56">
     <h4 class="buryat-word-promo__title">«Буряад үгэ»</h4>
     <p class="buryat-word-promo__text">
-        Одно бурятское слово в день: перевод, аудио, пример и иллюстрация
+        Учите бурятский по одному слову в день.<br>
+        С переводом, примером и произношением.
     </p>
     <div class="buryat-word-promo__actions">
         <a href="https://buryat-word.burlang.ru" target="_blank" rel="noopener noreferrer" class="btn btn-custom buryat-word-promo__btn">

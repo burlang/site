@@ -352,6 +352,7 @@
 
 .buryat-word-promo__text {
   grid-area: text;
+  text-wrap: balance;
   margin: 4px 0 0;
   color: var(--text-color);
 }
